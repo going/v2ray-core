@@ -18,22 +18,18 @@ import (
 	"github.com/xtls/xray-core/proxy/vmess"
 	vmessInbound "github.com/xtls/xray-core/proxy/vmess/inbound"
 	"github.com/xtls/xray-core/transport/internet"
+	"github.com/xtls/xray-core/transport/internet/finalmask/mkcp/header"
 	"github.com/xtls/xray-core/transport/internet/headers/noop"
-	"github.com/xtls/xray-core/transport/internet/headers/srtp"
-	"github.com/xtls/xray-core/transport/internet/headers/tls"
-	"github.com/xtls/xray-core/transport/internet/headers/utp"
-	"github.com/xtls/xray-core/transport/internet/headers/wechat"
-	"github.com/xtls/xray-core/transport/internet/headers/wireguard"
 	"github.com/xtls/xray-core/watchman/proto"
 	"google.golang.org/grpc"
 )
 
 var KcpHeadMap = map[string]*serial.TypedMessage{
-	"wechat-video": serial.ToTypedMessage(&wechat.VideoConfig{}),
-	"srtp":         serial.ToTypedMessage(&srtp.Config{}),
-	"utp":          serial.ToTypedMessage(&utp.Config{}),
-	"wireguard":    serial.ToTypedMessage(&wireguard.WireguardConfig{}),
-	"dtls":         serial.ToTypedMessage(&tls.PacketConfig{}),
+	"wechat-video": serial.ToTypedMessage(&header.Config{ID: 4}),
+	"srtp":         serial.ToTypedMessage(&header.Config{ID: 2}),
+	"utp":          serial.ToTypedMessage(&header.Config{ID: 3}),
+	"wireguard":    serial.ToTypedMessage(&header.Config{ID: 5}),
+	"dtls":         serial.ToTypedMessage(&header.Config{ID: 1}),
 	"noop":         serial.ToTypedMessage(&noop.Config{}),
 }
 var CipherTypeMap = map[string]shadowsocks.CipherType{
@@ -168,7 +164,7 @@ func (h *HandlerServiceClient) AddVlessInbound(port uint16, address string, stre
 				StreamSettings: streamsetting,
 			}),
 			ProxySettings: serial.ToTypedMessage(&vlessInbound.Config{
-				Clients: []*protocol.User{
+				Users: []*protocol.User{
 					{
 						Level: 0,
 						Email: "admin@tian.network",
@@ -182,7 +178,7 @@ func (h *HandlerServiceClient) AddVlessInbound(port uint16, address string, stre
 	}
 	if len(enableReality) > 0 && enableReality[0] {
 		addInboundRequest.Inbound.ProxySettings = serial.ToTypedMessage(&vlessInbound.Config{
-			Clients: []*protocol.User{
+			Users: []*protocol.User{
 				{
 					Level: 0,
 					Email: "admin@tian.network",

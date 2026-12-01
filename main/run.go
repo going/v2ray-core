@@ -110,7 +110,6 @@ func executeRun(cmd *base.Command, args []string) {
 		fmt.Println("big brother is watching now.")
 	}()
 
-
 	// Explicitly triggering GC to remove garbage from config loading.
 	runtime.GC()
 	debug.FreeOSMemory()
